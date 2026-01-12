@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Daily Tasks - Todo App</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 12px;
+            padding-top: max(12px, env(safe-area-inset-top));
+            padding-bottom: max(12px, env(safe-area-inset-bottom));
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 900px;
+            padding: 24px;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+        }
+
+        .date {
+            color: #64748b;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .main-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .main-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .main-tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #64748b;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .main-tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+            padding: 12px;
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 14px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 22px;
+            font-weight: 700;
+            color: #1e293b;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-section {
+            background: #f8fafc;
+            padding: 16px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        #taskInput {
+            flex: 1;
+            padding: 12px 14px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            outline: none;
+            background: white;
+        }
+
+        #taskInput:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        #addBtn {
+            padding: 12px 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            flex-shrink: 0;
+        }
+
+        #addBtn:active {
+            transform: scale(0.98);
+        }
+
+        .recurring-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 48px;
+            height: 26px;
+            background: #cbd5e1;
+            border-radius: 13px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .toggle-switch.active::after {
+            left: 25px;
+        }
+
+        .filter-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 16px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 4px;
+        }
+
+        .filter-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .filter-btn {
+            padding: 8px 14px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #64748b;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .filter-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+
+        #taskList {
+            list-style: none;
+            max-height: 50vh;
+            overflow-y: auto;
+            padding-right: 4px;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        #taskList::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        #taskList::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+
+        #taskList::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            padding: 14px;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .task-item.completed {
+            background: #f8fafc;
+            border-color: #e2e8f0;
+        }
+
+        .checkbox {
+            width: 22px;
+            height: 22px;
+            border: 2px solid #cbd5e1;
+            border-radius: 7px;
+            margin-right: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .checkbox.checked {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: transparent;
+        }
+
+        .checkbox.checked::after {
+            content: '✓';
+            color: white;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .task-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .task-text {
+            color: #1e293b;
+            font-size: 14px;
+            line-height: 1.4;
+            transition: all 0.3s ease;
+            word-wrap: break-word;
+        }
+
+        .task-item.completed .task-text {
+            color: #94a3b8;
+            text-decoration: line-through;
+        }
+
+        .recurring-badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 5px;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        .delete-btn {
+            padding: 6px 10px;
+            background: #fee2e2;
+            color: #dc2626;
+            border: none;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+            margin-left: 8px;
+        }
+
+        .delete-btn:active {
+            background: #fecaca;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 30px 16px;
+            color: #94a3b8;
+        }
+
+        .empty-state svg {
+            width: 60px;
+            height: 60px;
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        .history-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding: 14px;
+            background: #f8fafc;
+            border-radius: 10px;
+            gap: 10px;
+        }
+
+        .month-nav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+        }
+
+        .month-nav button {
+            width: 34px;
+            height: 34px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .month-nav button:active {
+            background: #f1f5f9;
+        }
+
+        .month-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1e293b;
+            text-align: center;
+            flex: 1;
+        }
+
+        .history-table-container {
+            overflow-x: auto;
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            font-size: 12px;
+        }
+
+        .history-table th {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            padding: 10px 6px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 600;
+            color: #475569;
+            border-bottom: 2px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            white-space: nowrap;
+        }
+
+        .history-table td {
+            padding: 8px 6px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 11px;
+        }
+
+        .task-name-col {
+            font-weight: 500;
+            color: #1e293b;
+            min-width: 120px;
+            max-width: 140px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            position: sticky;
+            left: 0;
+            background: white;
+            z-index: 1;
+        }
+
+        .history-table tr:hover .task-name-col {
+            background: #f8fafc;
+        }
+
+        .day-cell {
+            text-align: center;
+            min-width: 28px;
+            padding: 6px 4px !important;
+        }
+
+        .check-icon {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            background: #dcfce7;
+            color: #16a34a;
+            font-size: 11px;
+            line-height: 18px;
+        }
+
+        .uncheck-icon {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border-radius: 4px;
+            background: #f1f5f9;
+            color: #cbd5e1;
+            font-size: 11px;
+            line-height: 18px;
+        }
+
+        .completion-rate {
+            font-weight: 600;
+            color: #667eea;
+            white-space: nowrap;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        /* iPhone XS specific (375px width) */
+        @media (max-width: 375px) {
+            body {
+                padding: 10px;
+            }
+
+            .container {
+                padding: 18px;
+                border-radius: 16px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .date {
+                font-size: 12px;
+            }
+
+            .main-tab {
+                padding: 8px 16px;
+                font-size: 13px;
+            }
+
+            .stats {
+                gap: 6px;
+                padding: 10px;
+            }
+
+            .stat-number {
+                font-size: 20px;
+            }
+
+            .stat-label {
+                font-size: 10px;
+            }
+
+            .input-section {
+                padding: 14px;
+            }
+
+            #taskInput {
+                padding: 11px 12px;
+                font-size: 14px;
+            }
+
+            #addBtn {
+                padding: 11px 14px;
+                font-size: 13px;
+            }
+
+            .recurring-option {
+                font-size: 12px;
+            }
+
+            .filter-btn {
+                padding: 7px 12px;
+                font-size: 11px;
+            }
+
+            .task-item {
+                padding: 12px;
+            }
+
+            .task-text {
+                font-size: 13px;
+            }
+
+            .delete-btn {
+                padding: 5px 8px;
+                font-size: 10px;
+            }
+
+            .month-title {
+                font-size: 14px;
+            }
+
+            .task-name-col {
+                min-width: 100px;
+                max-width: 110px;
+                font-size: 11px;
+            }
+
+            .day-cell {
+                min-width: 24px;
+                padding: 5px 3px !important;
+            }
+
+            .check-icon,
+            .uncheck-icon {
+                width: 16px;
+                height: 16px;
+                font-size: 10px;
+                line-height: 16px;
+            }
+
+            .completion-rate {
+                font-size: 11px;
+                min-width: 45px;
+            }
+        }
+
+        /* Small phones (iPhone SE, etc.) */
+        @media (max-width: 350px) {
+            .container {
+                padding: 14px;
+            }
+
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .stat-number {
+                font-size: 18px;
+            }
+
+            #addBtn {
+                padding: 11px 12px;
+            }
+
+            .task-name-col {
+                min-width: 90px;
+                max-width: 100px;
+            }
+        }
+
+        /* Tablet and desktop */
+        @media (min-width: 768px) {
+            body {
+                padding: 20px;
+                align-items: center;
+            }
+
+            .container {
+                padding: 32px;
+            }
+
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .main-tab {
+                padding: 12px 24px;
+                font-size: 15px;
+            }
+
+            .stats {
+                padding: 16px;
+            }
+
+            .stat-number {
+                font-size: 24px;
+            }
+
+            .input-section {
+                padding: 20px;
+            }
+
+            #taskInput {
+                padding: 14px 18px;
+                font-size: 15px;
+            }
+
+            #addBtn {
+                padding: 14px 24px;
+                font-size: 15px;
+            }
+
+            #addBtn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 6px 16px rgba(102, 126, 234, 0.5);
+            }
+
+            .task-item {
+                padding: 16px;
+            }
+
+            .task-item:hover {
+                border-color: #cbd5e1;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            }
+
+            .task-text {
+                font-size: 15px;
+            }
+
+            .delete-btn {
+                opacity: 0;
+            }
+
+            .task-item:hover .delete-btn {
+                opacity: 1;
+            }
+
+            .delete-btn:hover {
+                background: #fecaca;
+            }
+
+            .month-title {
+                font-size: 18px;
+            }
+
+            .task-name-col {
+                max-width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>✨ Daily Tasks</h1>
+            <div class="date" id="currentDate"></div>
+        </div>
+
+        <div class="main-tabs">
+            <button class="main-tab active" data-tab="tasks">📋 Tugas</button>
+            <button class="main-tab" data-tab="history">📊 Histori</button>
+        </div>
+
+        <!-- Tasks Tab -->
+        <div id="tasks-tab" class="tab-content active">
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-number" id="totalTasks">0</span>
+                    <span class="stat-label">Total</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="completedTasks">0</span>
+                    <span class="stat-label">Selesai</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="pendingTasks">0</span>
+                    <span class="stat-label">Pending</span>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <div class="input-group">
+                    <input type="text" id="taskInput" placeholder="Tambah tugas baru..." />
+                    <button id="addBtn">Tambah</button>
+                </div>
+                <div class="recurring-option">
+                    <div class="toggle-switch" id="recurringToggle"></div>
+                    <span>🔄 Ulangi setiap hari</span>
+                </div>
+            </div>
+
+            <div class="filter-tabs">
+                <button class="filter-btn active" data-filter="all">Semua</button>
+                <button class="filter-btn" data-filter="active">Aktif</button>
+                <button class="filter-btn" data-filter="completed">Selesai</button>
+                <button class="filter-btn" data-filter="recurring">Berulang</button>
+            </div>
+
+            <ul id="taskList"></ul>
+        </div>
+
+        <!-- History Tab -->
+        <div id="history-tab" class="tab-content">
+            <div class="history-controls">
+                <div class="month-nav">
+                    <button id="prevMonth">◀</button>
+                    <div class="month-title" id="monthTitle"></div>
+                    <button id="nextMonth">▶</button>
+                </div>
+            </div>
+
+            <div class="history-table-container">
+                <table class="history-table" id="historyTable">
+                    <thead id="historyTableHead"></thead>
+                    <tbody id="historyTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class TodoApp {
+            constructor() {
+                this.tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+                this.history = JSON.parse(localStorage.getItem('taskHistory')) || {};
+                this.currentFilter = 'all';
+                this.isRecurring = false;
+                this.currentHistoryMonth = new Date();
+                this.init();
+            }
+
+            init() {
+                this.renderDate();
+                this.checkAndResetRecurringTasks();
+                this.renderTasks();
+                this.attachEvents();
+            }
+
+            renderDate() {
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                const today = new Date().toLocaleDateString('id-ID', options);
+                document.getElementById('currentDate').textContent = today;
+            }
+
+            checkAndResetRecurringTasks() {
+                const today = new Date().toISOString().split('T')[0];
+                const lastReset = localStorage.getItem('lastReset');
+
+                if (lastReset !== today) {
+                    this.tasks.forEach(task => {
+                        if (task.recurring && task.completed) {
+                            this.recordHistory(task.id, task.text, today, true);
+                            task.completed = false;
+                        }
+                    });
+                    localStorage.setItem('lastReset', today);
+                    this.saveTasks();
+                }
+            }
+
+            recordHistory(taskId, taskText, date, completed) {
+                if (!this.history[taskId]) {
+                    this.history[taskId] = {
+                        name: taskText,
+                        completions: {}
+                    };
+                }
+                this.history[taskId].completions[date] = completed;
+                this.saveHistory();
+            }
+
+            attachEvents() {
+                const addBtn = document.getElementById('addBtn');
+                const taskInput = document.getElementById('taskInput');
+                const recurringToggle = document.getElementById('recurringToggle');
+
+                addBtn.addEventListener('click', () => this.addTask());
+                taskInput.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') this.addTask();
+                });
+
+                recurringToggle.addEventListener('click', () => {
+                    this.isRecurring = !this.isRecurring;
+                    recurringToggle.classList.toggle('active');
+                });
+
+                document.querySelectorAll('.filter-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                        e.target.classList.add('active');
+                        this.currentFilter = e.target.dataset.filter;
+                        this.renderTasks();
+                    });
+                });
+
+                document.querySelectorAll('.main-tab').forEach(tab => {
+                    tab.addEventListener('click', (e) => {
+                        document.querySelectorAll('.main-tab').forEach(t => t.classList.remove('active'));
+                        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+                        e.target.classList.add('active');
+                        const tabName = e.target.dataset.tab;
+                        document.getElementById(tabName + '-tab').classList.add('active');
+
+                        if (tabName === 'history') {
+                            this.renderHistory();
+                        }
+                    });
+                });
+
+                document.getElementById('prevMonth').addEventListener('click', () => {
+                    this.currentHistoryMonth.setMonth(this.currentHistoryMonth.getMonth() - 1);
+                    this.renderHistory();
+                });
+
+                document.getElementById('nextMonth').addEventListener('click', () => {
+                    this.currentHistoryMonth.setMonth(this.currentHistoryMonth.getMonth() + 1);
+                    this.renderHistory();
+                });
+            }
+
+            addTask() {
+                const input = document.getElementById('taskInput');
+                const text = input.value.trim();
+
+                if (text === '') return;
+
+                const task = {
+                    id: Date.now(),
+                    text: text,
+                    completed: false,
+                    recurring: this.isRecurring,
+                    createdAt: new Date()
+                };
+
+                this.tasks.unshift(task);
+                this.saveTasks();
+                this.renderTasks();
+                input.value = '';
+
+                if (this.isRecurring) {
+                    this.isRecurring = false;
+                    document.getElementById('recurringToggle').classList.remove('active');
+                }
+            }
+
+            toggleTask(id) {
+                const task = this.tasks.find(t => t.id === id);
+                if (task) {
+                    task.completed = !task.completed;
+
+                    if (task.recurring) {
+                        const today = new Date().toISOString().split('T')[0];
+                        this.recordHistory(task.id, task.text, today, task.completed);
+                    }
+
+                    this.saveTasks();
+                    this.renderTasks();
+                }
+            }
+
+            deleteTask(id) {
+                this.tasks = this.tasks.filter(t => t.id !== id);
+                this.saveTasks();
+                this.renderTasks();
+            }
+
+            getFilteredTasks() {
+                switch(this.currentFilter) {
+                    case 'active':
+                        return this.tasks.filter(t => !t.completed);
+                    case 'completed':
+                        return this.tasks.filter(t => t.completed);
+                    case 'recurring':
+                        return this.tasks.filter(t => t.recurring);
+                    default:
+                        return this.tasks;
+                }
+            }
+
+            renderTasks() {
+                const taskList = document.getElementById('taskList');
+                const filteredTasks = this.getFilteredTasks();
+
+                if (filteredTasks.length === 0) {
+                    taskList.innerHTML = `
+                        <div class="empty-state">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <p>Tidak ada tugas</p>
+                        </div>
+                    `;
+                } else {
+                    taskList.innerHTML = filteredTasks.map(task => `
+                        <li class="task-item ${task.completed ? 'completed' : ''}">
+                            <div class="checkbox ${task.completed ? 'checked' : ''}" onclick="app.toggleTask(${task.id})"></div>
+                            <div class="task-content">
+                                <div class="task-text">${task.text}</div>
+                                ${task.recurring ? '<span class="recurring-badge">Berulang Harian</span>' : ''}
+                            </div>
+                            <button class="delete-btn" onclick="app.deleteTask(${task.id})">Hapus</button>
+                        </li>
+                    `).join('');
+                }
+
+                this.updateStats();
+            }
+
+            updateStats() {
+                const total = this.tasks.length;
+                const completed = this.tasks.filter(t => t.completed).length;
+                const pending = total - completed;
+
+                document.getElementById('totalTasks').textContent = total;
+                document.getElementById('completedTasks').textContent = completed;
+                document.getElementById('pendingTasks').textContent = pending;
+            }
+
+            renderHistory() {
+                const year = this.currentHistoryMonth.getFullYear();
+                const month = this.currentHistoryMonth.getMonth();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 
+                                    'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+                document.getElementById('monthTitle').textContent = `${monthNames[month]} ${year}`;
+
+                let headerHTML = '<tr><th>Tugas</th>';
+                for (let day = 1; day <= daysInMonth; day++) {
+                    headerHTML += `<th class="day-cell">${day}</th>`;
+                }
+                headerHTML += '<th>Rate</th></tr>';
+                document.getElementById('historyTableHead').innerHTML = headerHTML;
+
+                const recurringTasks = this.tasks.filter(t => t.recurring);
+                let bodyHTML = '';
+
+                recurringTasks.forEach(task => {
+                    bodyHTML += '<tr>';
+                    bodyHTML += `<td class="task-name-col">${task.text}</td>`;
+
+                    let completedDays = 0;
+                    let totalDays = 0;
+
+                    for (let day = 1; day <= daysInMonth; day++) {
+                        const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                        const taskHistory = this.history[task.id];
+                        const isCompleted = taskHistory && taskHistory.completions[dateStr];
+
+                        const today = new Date();
+                        const cellDate = new Date(year, month, day);
+
+                        if (cellDate <= today) {
+                            totalDays++;
+                            if (isCompleted) {
+                                completedDays++;
+                                bodyHTML += `<td class="day-cell"><span class="check-icon">✓</span></td>`;
+                            } else {
+                                bodyHTML += `<td class="day-cell"><span class="uncheck-icon">-</span></td>`;
+                            }
+                        } else {
+                            bodyHTML += `<td class="day-cell">-</td>`;
+                        }
+                    }
+
+                    const rate = totalDays > 0 ? Math.round((completedDays / totalDays) * 100) : 0;
+                    bodyHTML += `<td class="completion-rate">${rate}%</td>`;
+                    bodyHTML += '</tr>';
+                });
+
+                if (recurringTasks.length === 0) {
+                    bodyHTML = `<tr><td colspan="${daysInMonth + 2}" style="text-align: center; padding: 30px; color: #94a3b8;">Tidak ada tugas berulang</td></tr>`;
+                }
+
+                document.getElementById('historyTableBody').innerHTML = bodyHTML;
+            }
+
+            saveTasks() {
+                localStorage.setItem('tasks', JSON.stringify(this.tasks));
+            }
+
+            saveHistory() {
+                localStorage.setItem('taskHistory', JSON.stringify(this.history));
+            }
+        }
+
+        const app = new TodoApp();
+    </script>
+</body>
+</html>
